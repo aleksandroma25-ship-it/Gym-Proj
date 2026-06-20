@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCEND — дисциплина · стоицизм · эстетика</title>
+<meta name="description" content="Личный хаб: стоическая мудрость, дисциплина, эстетика и трекер прогресса — вес тела, силовые, план тренировок.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --ink:#0C0A07; --ink2:#14100A; --panel:#171209; --panel2:#1E160C;
+  --marble:#F3ECDD; --marble-d:#C8BCA3;
+  --gold:#D8B25A; --gold-br:#F0CE78; --bronze:#9C6B3B; --amber:#E89B36;
+  --sun1:#FF7A36; --muted:#988B72; --line:rgba(216,178,90,.22);
+  --max:1080px; --nav:62px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--ink);color:var(--marble);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.6}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:var(--gold);color:var(--ink)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.eyebrow{font-family:'Oswald';font-weight:500;text-transform:uppercase;letter-spacing:.34em;font-size:12px;color:var(--gold)}
+.anton{font-family:'Anton';font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.005em}
+.num{font-variant-numeric:tabular-nums}
+
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:rgba(12,10,7,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{font-family:'Anton';font-size:20px;letter-spacing:.06em;cursor:pointer;color:var(--marble);background:none;border:none}
+.logo b{color:var(--gold)}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links button{font-family:'Oswald';text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:9px 13px;border-radius:3px;white-space:nowrap;transition:.2s;position:relative}
+.links button:hover{color:var(--marble)}
+.links button.on{color:var(--gold)}
+.links button.on::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:2px;background:var(--gold)}
+
+.view{display:none}
+.view.on{display:block;animation:vIn .4s ease}
+@keyframes vIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.meander{height:22px;background-repeat:repeat-x;background-position:center;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cpath d='M0 18h6v-12h6v6h-6M12 6h6v12h6v-6h-6M24 18h6v-12h6v6h-6M36 6h6v12' fill='none' stroke='%23D8B25A' stroke-width='1.4'/%3E%3C/svg%3E")}
+.rev{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rev.in{opacity:1;transform:none}
+
+header{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;padding:90px 24px 60px}
+.sun{position:absolute;left:50%;bottom:-32%;width:130vw;max-width:1100px;aspect-ratio:1;transform:translateX(-50%);z-index:0;background:radial-gradient(circle at 50% 50%, rgba(255,150,60,.55) 0%, rgba(232,140,54,.28) 22%, rgba(216,178,90,.12) 40%, transparent 62%);animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.85;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.05)}}
+.rays{position:absolute;left:50%;bottom:-30%;width:120vw;max-width:1000px;aspect-ratio:1;transform:translateX(-50%);z-index:0;opacity:.4;animation:spin 120s linear infinite}
+@keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
+.horizon{position:absolute;left:0;right:0;bottom:30%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5;z-index:0}
+.hero-c{position:relative;z-index:2;max-width:900px}
+.hero-c .eyebrow{margin-bottom:26px;opacity:0;animation:up .9s .1s forwards}
+.hero-c h1{font-size:clamp(52px,12vw,128px);margin-bottom:8px}
+.hero-c h1 .l1{display:block;opacity:0;animation:up .9s .25s forwards}
+.hero-c h1 .l2{display:block;color:transparent;background:linear-gradient(180deg,var(--gold-br),var(--bronze));-webkit-background-clip:text;background-clip:text;opacity:0;animation:up .9s .4s forwards}
+.hero-c p{font-family:'Cormorant Garamond';font-style:italic;font-size:clamp(18px,2.6vw,24px);color:var(--marble-d);max-width:560px;margin:18px auto 0;opacity:0;animation:up .9s .6s forwards}
+.hero-cta{margin-top:34px;opacity:0;animation:up .9s .8s forwards}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.btn-gold{font-family:'Oswald';text-transform:uppercase;letter-spacing:.18em;font-size:13px;color:var(--ink);background:linear-gradient(180deg,var(--gold-br),var(--gold));border:none;padding:15px 34px;border-radius:3px;cursor:pointer;transition:.2s;box-shadow:0 6px 24px -8px rgba(216,178,90,.5)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 30px -8px rgba(216,178,90,.6)}
+.btn-gold:focus-visible{outline:2px solid var(--gold-br);outline-offset:3px}
+
+.quote{padding:120px 0;text-align:center;background:radial-gradient(60% 100% at 50% 0%, rgba(216,178,90,.06), transparent 70%)}
+.quote .mark{font-family:'Cormorant Garamond';font-size:120px;line-height:0;color:var(--gold);opacity:.4;height:60px;display:block}
+.quote blockquote{font-family:'Cormorant Garamond';font-size:clamp(28px,5vw,52px);font-weight:500;line-height:1.18;max-width:880px;margin:0 auto;transition:opacity .5s}
+.quote .ru{font-family:'Inter';font-size:clamp(14px,2vw,17px);color:var(--muted);max-width:620px;margin:24px auto 0;transition:opacity .5s}
+.quote .by{font-family:'Oswald';text-transform:uppercase;letter-spacing:.26em;font-size:13px;color:var(--gold);margin-top:34px;transition:opacity .5s}
+.quote .by::before{content:"— "}
+.fade{opacity:0!important}
+.qbtn{margin-top:48px;font-family:'Oswald';text-transform:uppercase;letter-spacing:.2em;font-size:12px;color:var(--marble);background:transparent;border:1px solid var(--line);padding:14px 30px;border-radius:2px;cursor:pointer;transition:.25s}
+.qbtn:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+
+.code{padding:110px 0}
+.code .head{text-align:center;margin-bottom:72px}
+.code .head h2{font-size:clamp(34px,6vw,64px);margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.cell{background:var(--ink);padding:44px 38px;position:relative;transition:background .4s}
+.cell:hover{background:var(--ink2)}
+.cell .lat{font-family:'Anton';font-size:clamp(26px,3.6vw,40px);text-transform:uppercase;color:transparent;background:linear-gradient(180deg,var(--gold-br),var(--bronze));-webkit-background-clip:text;background-clip:text}
+.cell .ru-t{font-family:'Oswald';text-transform:uppercase;letter-spacing:.18em;font-size:13px;color:var(--marble-d);margin:6px 0 18px}
+.cell p{color:var(--muted);font-size:15.5px}
+.cell::before{content:attr(data-i);position:absolute;top:30px;right:34px;font-family:'Cormorant Garamond';font-style:italic;font-size:22px;color:var(--line)}
+
+.wagmi{padding:130px 24px;text-align:center;background:radial-gradient(70% 130% at 50% 120%, rgba(255,122,54,.22),rgba(232,155,54,.08) 40%, transparent 70%)}
+.wagmi .eyebrow{margin-bottom:24px}
+.wagmi h2{font-size:clamp(40px,10vw,118px);color:transparent;background:linear-gradient(180deg,var(--gold-br),var(--bronze));-webkit-background-clip:text;background-clip:text}
+.wagmi p{font-family:'Cormorant Garamond';font-style:italic;font-size:clamp(18px,2.4vw,22px);color:var(--marble-d);margin-top:24px;margin-bottom:34px}
+
+.tview{padding:calc(var(--nav) + 40px) 0 100px;min-height:100vh}
+.thead{text-align:center;margin-bottom:34px}
+.thead .eyebrow{margin-bottom:12px}
+.thead h2{font-size:clamp(30px,6vw,52px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.eyebrow-row{font-family:'Oswald';text-transform:uppercase;letter-spacing:.16em;font-size:12px;color:var(--gold);margin:30px 4px 12px;display:flex;align-items:center;gap:10px}
+.eyebrow-row::after{content:"";flex:1;height:1px;background:var(--line)}
+.thero{padding:26px 26px 24px}
+.thero .lbl{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.thero .big{font-family:'Anton';font-size:clamp(56px,14vw,84px);line-height:.9;letter-spacing:.01em;margin-top:4px;color:transparent;background:linear-gradient(180deg,var(--gold-br),var(--bronze));-webkit-background-clip:text;background-clip:text}
+.thero .big small{font-family:'Oswald';font-size:22px;color:var(--muted);margin-left:8px;-webkit-text-fill-color:var(--muted)}
+.deltas{display:flex;gap:26px;margin-top:16px}
+.delta b{font-family:'Anton';font-size:20px}
+.delta span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+.up{color:var(--gold)}.down{color:var(--sun1)}
+.track{margin-top:24px}
+.track .ends{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px;font-family:'Oswald';letter-spacing:.06em}
+.rail{height:12px;border-radius:8px;background:var(--ink);border:1px solid var(--line);position:relative}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,var(--bronze),var(--gold-br));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.knob{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--gold);transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(216,178,90,.5);transition:left .7s cubic-bezier(.2,.8,.2,1)}
+.gleft{font-size:12px;color:var(--muted);font-weight:500;margin-top:10px;text-align:center}
+.gleft b{color:var(--gold);font-weight:700}
+.chartwrap{padding:18px 14px 10px;height:260px}
+.chart-empty{padding:34px 18px;text-align:center;color:var(--muted);font-family:'Cormorant Garamond';font-style:italic;font-size:16px}
+.form{padding:18px}
+.frow{display:flex;gap:10px}
+.field{flex:1}
+.field label{display:block;font-family:'Oswald';font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin:0 2px 6px}
+input,select{width:100%;font-family:'Inter';font-size:16px;font-weight:600;color:var(--marble);background:var(--ink);border:1px solid var(--line);border-radius:11px;padding:12px;outline:none;transition:.15s}
+input::placeholder{color:#6a6150}
+input:focus,select:focus{border-color:var(--gold);background:var(--panel2)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%23988B72' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.btn{width:100%;margin-top:14px;font-family:'Oswald';font-weight:500;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:linear-gradient(180deg,var(--gold-br),var(--gold));border:none;border-radius:12px;padding:15px;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.985)}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(1) saturate(2) hue-rotate(5deg)}
+.entry{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-top:9px}
+.entry .date{font-family:'Oswald';font-size:12px;font-weight:500;color:var(--muted);width:46px;flex:none}
+.entry .val{font-family:'Anton';font-size:18px;flex:1;letter-spacing:.01em}
+.entry .val em{font-style:normal;font-family:'Inter';font-weight:600;font-size:13px;color:var(--muted);margin-left:7px}
+.entry .tag{font-family:'Oswald';font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--ink);background:var(--gold);padding:4px 8px;border-radius:6px}
+.del{width:30px;height:30px;flex:none;border:none;background:none;color:var(--muted);font-size:22px;cursor:pointer;border-radius:8px;line-height:1}
+.del:hover{color:var(--sun1)}
+.hint{font-size:15px;color:var(--muted);font-family:'Cormorant Garamond';font-style:italic;padding:10px 6px 0;line-height:1.5}
+.hint b{color:var(--marble);font-style:normal;font-family:'Inter';font-weight:600;font-size:13px}
+.day{margin-top:12px;overflow:hidden}
+.day-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;cursor:pointer;user-select:none}
+.day-h .t{display:flex;align-items:center;gap:13px}
+.day-h .n{font-family:'Anton';font-size:15px;color:var(--ink);background:linear-gradient(180deg,var(--gold-br),var(--gold));width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none}
+.day-h .nm b{font-family:'Oswald';font-weight:600;font-size:15px;display:block;text-transform:uppercase;letter-spacing:.04em}
+.day-h .nm span{color:var(--muted);font-family:'Cormorant Garamond';font-style:italic;font-size:14px}
+.chev{color:var(--gold);transition:transform .25s;font-size:12px}
+.day.open .chev{transform:rotate(180deg)}
+.ex{display:none;border-top:1px solid var(--line)}
+.day.open .ex{display:block}
+.ex .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(216,178,90,.08);font-size:14.5px}
+.ex .it:last-child{border-bottom:none}
+.ex .it .s{font-family:'Oswald';font-weight:500;font-size:13px;color:var(--gold);white-space:nowrap}
+
+footer{border-top:1px solid var(--line);padding:42px 24px;text-align:center}
+footer .m{font-family:'Oswald';text-transform:uppercase;letter-spacing:.3em;font-size:11px;color:var(--gold)}
+footer small{display:block;color:var(--muted);margin-top:12px;font-size:12px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--gold);color:var(--ink);font-family:'Oswald';font-weight:500;letter-spacing:.04em;font-size:13px;padding:12px 22px;border-radius:10px;opacity:0;transition:.3s;z-index:200;pointer-events:none;text-transform:uppercase}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:680px){
+  .grid{grid-template-columns:1fr}
+  .cell{padding:34px 26px}
+  .logo{font-size:17px}
+  .links button{padding:9px 9px;font-size:11px;letter-spacing:.08em}
+  .deltas{gap:18px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.rev{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="logo" onclick="go('home')">KUSH<b>·</b>VICTORY</button>
+  <div class="links">
+    <button data-v="home" class="on" onclick="go('home')">Манифест</button>
+    <button data-v="bw" onclick="go('bw')">Вес</button>
+    <button data-v="lift" onclick="go('lift')">Силовые</button>
+    <button data-v="plan" onclick="go('plan')">План</button>
+  </div>
+</nav>
+
+<!-- ===================== HOME ===================== -->
+<div class="view on" id="view-home">
+  <header>
+    <div class="sun"></div>
+    <svg class="rays" viewBox="0 0 100 100" aria-hidden="true"><g id="rayG" stroke="#D8B25A" stroke-width=".18"></g></svg>
+    <div class="horizon"></div>
+    <div class="hero-c">
+      <div class="eyebrow">Amor Fati · Memento Mori</div>
+      <h1 class="anton"><span class="l1">Ты создан</span><span class="l2">для большего</span></h1>
+      <p>Дисциплина. Стоицизм.Каждый день — выбор стать лучшей версией себя, а не остаться прежним.</p>
+      <div class="hero-cta"><button class="btn-gold" onclick="go('bw')">Открыть путь →</button></div>
+    </div>
+  </header>
+
+  <div class="meander"></div>
+
+  <section class="quote">
+    <div class="wrap rev">
+      <span class="mark">“</span>
+      <blockquote id="qText"></blockquote>
+      <div class="ru" id="qRu"></div>
+      <div class="by" id="qBy"></div>
+      <button class="qbtn" id="qBtn">Следующая мудрость</button>
+    </div>
+  </section>
+
+  <div class="meander"></div>
+
+  <section class="code">
+    <div class="wrap">
+      <div class="head rev">
+        <div class="eyebrow">Кодекс</div>
+        <h2 class="anton">Принципы, по которым стоит жить</h2>
+      </div>
+      <div class="grid rev">
+        <div class="cell" data-i="i"><div class="lat">Amor Fati</div><div class="ru-t">Люби свою судьбу</div><p>Не желай, чтобы было иначе. Принимай каждое препятствие как материал для роста. Что встаёт на пути — становится путём.</p></div>
+        <div class="cell" data-i="ii"><div class="lat">Memento Mori</div><div class="ru-t">Помни о смерти</div><p>Время — единственное, что нельзя вернуть. Помня о конце, ты перестаёшь тратить дни впустую и начинаешь жить всерьёз.</p></div>
+        <div class="cell" data-i="iii"><div class="lat">Disciplina</div><div class="ru-t">Дисциплина рождает свободу</div><p>Мотивация уходит, дисциплина остаётся. Делай то, что должен, особенно когда не хочется. В этом и есть настоящая сила.</p></div>
+        <div class="cell" data-i="iv"><div class="lat">Summum Bonum</div><div class="ru-t">Высшее благо — характер</div><p>Не внешнее делает тебя сильным, а то, кто ты внутри. Тело куёшь в зале, характер — в том, как держишь удар.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wagmi">
+    <div class="rev">
+      <div class="eyebrow">The brotherhood</div>
+      <h2 class="anton">We're all gonna make it</h2>
+      <p>Дорога тяжёлая, но ты идёшь по ней не один. Один шаг сегодня. И ещё один завтра.</p>
+      <button class="btn-gold" onclick="go('bw')">К прогрессу →</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="m">Esse Quam Videri</div>
+    <small>Быть, а не казаться · <span id="yr"></span></small>
+  </footer>
+</div>
+
+<!-- ===================== ВЕС ===================== -->
+<div class="view" id="view-bw">
+  <section class="tview"><div class="wrap" style="max-width:560px">
+    <div class="thead"><div class="eyebrow">Путь · I</div><h2 class="anton">Вес тела</h2></div>
+
+    <div class="card thero">
+      <div class="lbl">Текущий вес</div>
+      <div class="big num"><span id="bwNow">—</span><small>кг</small></div>
+      <div class="deltas">
+        <div class="delta"><b id="bwTotal" class="num">—</b><span>всего набрано</span></div>
+        <div class="delta"><b id="bwLast" class="num">—</b><span>с прошлого замера</span></div>
+      </div>
+      <div class="track">
+        <div class="ends"><span>65 кг</span><span>цель 73 кг</span></div>
+        <div class="rail"><div class="fill" id="fill" style="width:0"></div><div class="knob" id="knob" style="left:0"></div></div>
+        <div class="gleft" id="gleft">До цели осталось <b>—</b></div>
+      </div>
+    </div>
+
+    <div class="eyebrow-row">Динамика</div>
+    <div class="card chartwrap"><canvas id="bwChart"></canvas><div class="chart-empty" id="bwEmpty">Добавь первый замер — здесь появится график</div></div>
+
+    <div class="eyebrow-row">Новый замер</div>
+    <div class="card form">
+      <div class="frow">
+        <div class="field"><label>Дата</label><input type="date" id="bwDate"></div>
+        <div class="field"><label>Вес, кг</label><input type="number" inputmode="decimal" step="0.1" id="bwVal" placeholder="65.4"></div>
+      </div>
+      <button class="btn" id="bwAdd">Записать вес</button>
+    </div>
+
+    <div class="eyebrow-row" id="bwLogTitle" style="display:none">Замеры</div>
+    <div id="bwLog"></div>
+  </div></section>
+</div>
+
+<!-- ===================== СИЛОВЫЕ ===================== -->
+<div class="view" id="view-lift">
+  <section class="tview"><div class="wrap" style="max-width:560px">
+    <div class="thead"><div class="eyebrow">Путь · II</div><h2 class="anton">Силовые</h2></div>
+
+    <div class="card form" style="margin-top:0"><div class="field"><label>Упражнение</label><select id="exSel"></select></div></div>
+
+    <div class="card chartwrap" style="margin-top:12px"><canvas id="liftChart"></canvas><div class="chart-empty" id="liftEmpty">Нет записей по этому упражнению</div></div>
+    <div class="hint">График показывает <b>расчётный 1ПМ</b> (одноповторный максимум) — так прогресс виден даже при разном числе повторов.</div>
+
+    <div class="eyebrow-row">Новый подход</div>
+    <div class="card form">
+      <div class="frow">
+        <div class="field"><label>Дата</label><input type="date" id="liftDate"></div>
+        <div class="field"><label>Вес, кг</label><input type="number" inputmode="decimal" step="0.5" id="liftW" placeholder="80"></div>
+        <div class="field"><label>Повторы</label><input type="number" inputmode="numeric" step="1" id="liftR" placeholder="6"></div>
+      </div>
+      <button class="btn" id="liftAdd">Записать подход</button>
+    </div>
+
+    <div class="eyebrow-row" id="liftLogTitle" style="display:none">Журнал</div>
+    <div id="liftLog"></div>
+  </div></section>
+</div>
+
+<!-- ===================== ПЛАН ===================== -->
+<div class="view" id="view-plan">
+  <section class="tview"><div class="wrap" style="max-width:620px">
+    <div class="thead"><div class="eyebrow">Путь · III</div><h2 class="anton">План тренировок</h2></div>
+    <div style="text-align:center;color:var(--muted);font-family:'Cormorant Garamond';font-style:italic;font-size:17px;margin-bottom:18px">Сплит верх / низ · 4 дня в неделю</div>
+    <div id="planBox"></div>
+    <div class="hint" style="margin-top:18px"><b>Прогрессия:</b> дошёл до верха диапазона повторов во всех подходах → накидывай вес. Первое упражнение дня — в силу, дальше в объём, оставляй 1–2 повтора в запасе.<br><br><b>3 дня вместо 4:</b> крути тренировки по кругу A→B→A, на следующей неделе B→A→B, не привязываясь к календарю.</div>
+  </div></section>
+  <footer><div class="m">Disciplina · Constantia · Virtus</div><small>Дисциплина · постоянство · доблесть</small></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){const g=document.getElementById('rayG');let s="";for(let i=0;i<48;i++){const a=(i/48)*Math.PI*2;s+=`<line x1="50" y1="50" x2="${(50+Math.cos(a)*50).toFixed(2)}" y2="${(50+Math.sin(a)*50).toFixed(2)}"/>`;}g.innerHTML=s;})();
+
+const Q=[
+ {t:"You have power over your mind — not outside events. Realize this, and you will find strength.",r:"Власть у тебя над разумом, а не над внешними событиями. Осознай это — и обретёшь силу.",a:"Марк Аврелий"},
+ {t:"The impediment to action advances action. What stands in the way becomes the way.",r:"Препятствие действию само двигает действие. Что встаёт на пути — становится путём.",a:"Марк Аврелий"},
+ {t:"Waste no more time arguing what a good man should be. Be one.",r:"Хватит спорить, каким должен быть достойный человек. Будь им.",a:"Марк Аврелий"},
+ {t:"We suffer more often in imagination than in reality.",r:"Мы страдаем чаще в воображении, чем в действительности.",a:"Сенека"},
+ {t:"It is not that we have a short time to live, but that we waste much of it.",r:"Не жизнь коротка — мы сами тратим её впустую.",a:"Сенека"},
+ {t:"No man is free who is not master of himself.",r:"Свободен лишь тот, кто властвует над собой.",a:"Эпиктет"},
+ {t:"First say to yourself what you would be; then do what you must do.",r:"Сначала реши, кем хочешь стать; затем делай то, что для этого нужно.",a:"Эпиктет"},
+ {t:"Difficulties show a man his character.",r:"Трудности показывают, чего человек стоит на самом деле.",a:"Эпиктет"},
+ {t:"He suffers more than necessary who suffers before it is necessary.",r:"Кто страдает заранее — страдает больше, чем нужно.",a:"Сенека"},
+];
+let qi=Math.floor(Math.random()*Q.length);
+const qT=document.getElementById('qText'),qR=document.getElementById('qRu'),qB=document.getElementById('qBy');
+function paintQ(){const q=Q[qi];qT.textContent=q.t;qR.textContent=q.r;qB.textContent=q.a;}
+document.getElementById('qBtn').addEventListener('click',()=>{[qT,qR,qB].forEach(e=>e.classList.add('fade'));setTimeout(()=>{qi=(qi+1)%Q.length;paintQ();[qT,qR,qB].forEach(e=>e.classList.remove('fade'));},300);});
+paintQ();
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
+document.querySelectorAll('#view-home .rev').forEach(el=>io.observe(el));
+
+const mem={};
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return mem[k]!=null?mem[k]:def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){mem[k]=v;}}
+
+const START=65,GOAL=73;
+const EXERCISES=["Жим лёжа","Жим на наклонной","Жим над головой","Тяга штанги в наклоне","Подтягивания","Присед","Румынская тяга","Становая тяга","Жим ногами"];
+const PLAN=[
+ {n:1,nm:"Верх A",sub:"упор в силу",ex:[["Жим штанги лёжа","4×5–8"],["Тяга штанги в наклоне","4×6–10"],["Жим над головой","3×6–10"],["Тяга вертикального блока","3×8–12"],["Жим гантелей на наклонной","3×8–12"],["Подъём штанги на бицепс","3×8–12"],["Разгибания на трицепс","3×10–15"]]},
+ {n:2,nm:"Низ A",sub:"",ex:[["Присед со штангой","4×5–8"],["Румынская тяга","3×8–10"],["Жим ногами","3×10–12"],["Сгибания ног лёжа","3×10–15"],["Подъёмы на носки стоя","4×12–15"],["Пресс — подъём ног в висе","3×12–15"]]},
+ {n:3,nm:"Верх B",sub:"упор в гипертрофию",ex:[["Жим на наклонной","4×8–12"],["Подтягивания","3×6–10"],["Тяга горизонтального блока","3×8–12"],["Жим гантелей сидя","3×10–12"],["Махи гантелями в стороны","4×12–20"],["Молотки на бицепс","3×10–12"],["Французский жим","3×10–15"]]},
+ {n:4,nm:"Низ B",sub:"",ex:[["Становая тяга","4×4–6"],["Болгарские выпады","3×8–12"],["Гакк-присед / жим ногами","3×10–12"],["Сгибания ног","3×10–15"],["Подъёмы на носки сидя","4×15–20"],["Пресс","3×12–15"]]},
+];
+
+const $=s=>document.querySelector(s);
+const fmtD=iso=>{const d=new Date(iso+"T00:00");return String(d.getDate()).padStart(2,'0')+"."+String(d.getMonth()+1).padStart(2,'0');};
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(m){const t=$("#toast");t.textContent=m;t.className="toast show";setTimeout(()=>t.className="toast",1900);}
+
+let bw=load('ascend_bw',[]), lifts=load('ascend_lifts',{});
+
+function go(v){
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('on'));
+  $("#view-"+v).classList.add('on');
+  document.querySelectorAll('.links button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $("#view-"+v).querySelectorAll('.rev').forEach(el=>el.classList.add('in'));
+  window.scrollTo(0,0);
+  if(v==='bw')renderBW(); if(v==='lift')renderLift();
+}
+window.go=go;
+
+let bwCh,liftCh;
+Chart.defaults.font.family='Inter';
+const tick={color:'#988B72',font:{size:11,weight:'600'}};
+const grid={color:'rgba(216,178,90,.1)'};
+function lineChart(ctx,labels,data,color){
+  return new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:color,backgroundColor:color+'1f',borderWidth:2.5,tension:.3,pointRadius:3,pointBackgroundColor:'#0C0A07',pointBorderColor:color,pointBorderWidth:2,fill:true}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#171209',borderColor:'rgba(216,178,90,.3)',borderWidth:1,padding:9,titleColor:'#988B72',bodyColor:'#F3ECDD',bodyFont:{weight:'700'},displayColors:false,callbacks:{label:c=>c.parsed.y+' кг'}}},
+   scales:{x:{grid:{display:false},ticks:tick},y:{grid,ticks:tick,position:'right'}}}});
+}
+
+function renderBW(){
+  const s=[...bw].sort((a,b)=>a.d<b.d?-1:1);
+  const now=s.length?s[s.length-1].w:null;
+  $("#bwNow").textContent=now!=null?now.toFixed(1):"—";
+  if(s.length){const tot=now-s[0].w;
+    $("#bwTotal").textContent=(tot>=0?"+":"")+tot.toFixed(1);$("#bwTotal").className="num "+(tot>=0?"up":"down");
+    if(s.length>1){const dl=now-s[s.length-2].w;$("#bwLast").textContent=(dl>=0?"+":"")+dl.toFixed(1);$("#bwLast").className="num "+(dl>=0?"up":"down");}
+    else{$("#bwLast").textContent="—";$("#bwLast").className="num";}
+  }else{$("#bwTotal").textContent="—";$("#bwLast").textContent="—";$("#bwTotal").className=$("#bwLast").className="num";}
+  const cur=now!=null?now:START;let p=Math.max(0,Math.min(100,(cur-START)/(GOAL-START)*100));
+  $("#fill").style.width=p+"%";$("#knob").style.left=p+"%";
+  const left=GOAL-(now!=null?now:START);
+  $("#gleft").innerHTML=now==null?'Запиши первый замер':(left>0?`До цели осталось <b>${left.toFixed(1)} кг</b>`:`<b>Цель достигнута 🏛</b>`);
+  $("#bwEmpty").style.display=s.length?'none':'block';
+  if(bwCh)bwCh.destroy();
+  if(s.length)bwCh=lineChart($("#bwChart"),s.map(e=>fmtD(e.d)),s.map(e=>e.w),'#D8B25A');
+  const box=$("#bwLog");box.innerHTML="";$("#bwLogTitle").style.display=bw.length?'flex':'none';
+  [...s].reverse().forEach(e=>{const el=document.createElement('div');el.className='entry';
+    el.innerHTML=`<div class="date">${fmtD(e.d)}</div><div class="val num">${e.w.toFixed(1)} <em>кг</em></div><button class="del">×</button>`;
+    el.querySelector('.del').onclick=()=>{bw=bw.filter(x=>!(x.d===e.d&&x.w===e.w));save('ascend_bw',bw);renderBW();};
+    box.appendChild(el);});
+}
+$("#bwAdd").onclick=()=>{const d=$("#bwDate").value||today(),v=parseFloat($("#bwVal").value);
+  if(!v||v<30||v>250){toast("Введи корректный вес");return;}
+  bw=bw.filter(x=>x.d!==d);bw.push({d,w:Math.round(v*10)/10});save('ascend_bw',bw);$("#bwVal").value="";renderBW();toast("Вес записан");};
+
+const e1rm=(w,r)=>w*(1+r/30);
+function renderLift(){
+  const ex=$("#exSel").value;const a=[...(lifts[ex]||[])].sort((x,y)=>x.d<y.d?-1:1);
+  $("#liftEmpty").style.display=a.length?'none':'block';
+  if(liftCh)liftCh.destroy();
+  if(a.length)liftCh=lineChart($("#liftChart"),a.map(e=>fmtD(e.d)),a.map(e=>Math.round(e1rm(e.w,e.r)*10)/10),'#E89B36');
+  const box=$("#liftLog");box.innerHTML="";$("#liftLogTitle").style.display=a.length?'flex':'none';
+  let mx=0;const rec={};a.forEach(e=>{const v=e1rm(e.w,e.r);if(v>mx+.01){rec[e.d+'_'+e.w+'_'+e.r]=1;mx=v;}});
+  [...a].reverse().forEach(e=>{const pr=rec[e.d+'_'+e.w+'_'+e.r];const el=document.createElement('div');el.className='entry';
+    el.innerHTML=`<div class="date">${fmtD(e.d)}</div><div class="val num">${e.w} <em>кг × ${e.r}</em></div>${pr?'<span class="tag">РЕКОРД</span>':''}<button class="del">×</button>`;
+    el.querySelector('.del').onclick=()=>{lifts[ex]=lifts[ex].filter(x=>!(x.d===e.d&&x.w===e.w&&x.r===e.r));save('ascend_lifts',lifts);renderLift();};
+    box.appendChild(el);});
+}
+$("#liftAdd").onclick=()=>{const ex=$("#exSel").value,d=$("#liftDate").value||today(),w=parseFloat($("#liftW").value),r=parseInt($("#liftR").value);
+  if(!w||w<=0){toast("Введи вес");return;}if(!r||r<1||r>30){toast("Повторы 1–30");return;}
+  if(!lifts[ex])lifts[ex]=[];const pm=Math.max(0,...lifts[ex].map(e=>e1rm(e.w,e.r)));
+  lifts[ex].push({d,w:Math.round(w*10)/10,r});save('ascend_lifts',lifts);$("#liftW").value="";$("#liftR").value="";renderLift();
+  toast(e1rm(w,r)>pm+.01&&lifts[ex].length>1?"🔥 Новый рекорд!":"Подход записан");};
+
+(function(){const box=$("#planBox");PLAN.forEach((d,i)=>{const c=document.createElement('div');c.className='card day'+(i===0?' open':'');
+  const rows=d.ex.map(e=>`<div class="it"><div>${e[0]}</div><div class="s">${e[1]}</div></div>`).join("");
+  c.innerHTML=`<div class="day-h"><div class="t"><div class="n">${d.n}</div><div class="nm"><b>${d.nm}</b><span>${d.sub||'базовый день'}</span></div></div><div class="chev">▼</div></div><div class="ex">${rows}</div>`;
+  c.querySelector('.day-h').onclick=()=>c.classList.toggle('open');box.appendChild(c);});})();
+
+$("#bwDate").value=today();$("#liftDate").value=today();
+EXERCISES.forEach(e=>{const o=document.createElement('option');o.value=o.textContent=e;$("#exSel").appendChild(o);});
+$("#exSel").onchange=renderLift;
+renderBW();renderLift();
+if(['bw','lift','plan'].includes(location.hash.slice(1)))go(location.hash.slice(1));
+</script>
+</body>
+</html>
